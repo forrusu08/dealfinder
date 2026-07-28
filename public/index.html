@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DealFinder AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eefce8;
+        --bg-2: #dff7da;
+        --card: rgba(255, 255, 255, 0.92);
+        --text: #163021;
+        --muted: #5f7365;
+        --accent: #2f8f4f;
+        --accent-strong: #1f6e3c;
+        --border: rgba(31, 110, 60, 0.16);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, var(--bg), var(--bg-2));
+        color: var(--text);
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      .bg-dollars {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .bg-dollars span {
+        position: absolute;
+        font-size: 5rem;
+        color: rgba(47, 143, 79, 0.14);
+        animation: drift 8s ease-in-out infinite;
+      }
+
+      .bg-dollars span:nth-child(1) { top: 8%; left: 10%; }
+      .bg-dollars span:nth-child(2) { top: 20%; right: 12%; animation-delay: 1s; }
+      .bg-dollars span:nth-child(3) { bottom: 16%; left: 16%; animation-delay: 2s; }
+      .bg-dollars span:nth-child(4) { bottom: 10%; right: 18%; animation-delay: 3s; }
+
+      @keyframes drift {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-18px); }
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(940px, 100%);
+        background: var(--card);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 20px 55px rgba(24, 61, 39, 0.15);
+        padding: 24px;
+      }
+
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.74rem;
+        color: var(--accent);
+        margin: 0 0 4px;
+        font-weight: 700;
+      }
+
+      h1 { margin: 0; font-size: 2rem; }
+      .subtitle { margin: 6px 0 0; color: var(--muted); }
+
+      .badge {
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: white;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .composer input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font: inherit;
+        background: rgba(255, 255, 255, 0.95);
+      }
+
+      .composer button {
+        border: none;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: white;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .result-box {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        background: #f4fdf0;
+        border: 1px solid var(--border);
+        min-height: 180px;
+      }
+
+      .result-box h2 {
+        margin: 0 0 8px;
+        font-size: 1.06rem;
+      }
+
+      .result-box p, .result-box li {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .loading {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .pill {
+        background: white;
+        border: 1px solid var(--border);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        color: var(--accent-strong);
+      }
+
+      @media (max-width: 700px) {
+        .hero, .composer { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-dollars">
+      <span>$</span><span>$</span><span>$</span><span>$</span>
+    </div>
+
+    <main class="app-shell">
+      <section class="card">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">AI shopping copilot</p>
+            <h1>DealFinder</h1>
+            <p class="subtitle">Describe the item you want and I’ll help compare likely deals across major stores.</p>
+          </div>
+          <div class="badge">💸 Best prices</div>
+        </header>
+
+        <form id="dealForm" class="composer">
+          <input id="itemInput" type="text" placeholder="Try: wireless earbuds under $80" autocomplete="off" required />
+          <button type="submit">Find Deals</button>
+        </form>
+
+        <section id="resultBox" class="result-box" aria-live="polite">
+          <h2>Smart deal search</h2>
+          <p>Ask for a product, budget, or deal type and I’ll generate a quick shopping recommendation.</p>
+          <div class="pill-row">
+            <span class="pill">Amazon</span>
+            <span class="pill">Best Buy</span>
+            <span class="pill">Walmart</span>
+            <span class="pill">Target</span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('dealForm');
+      const input = document.getElementById('itemInput');
+      const resultBox = document.getElementById('resultBox');
+
+      // This function sends the user's request to the classroom proxy server.
+      // It uses fetch() with a POST request, sends JSON data, and reads the reply
+      // from data.choices[0].message.content so the app can display it on screen.
+      async function askDealFinder(userPrompt) {
+        const endpoint = 'https://vibe-proxy-gqv4.onrender.com/v1/chat/completions';
+        const requestBody = {
+          model: 'class-chat-model',
+          messages: [
+            {
+              role: 'user',
+              content: `You are DealFinder. Help me find the best deal for this request: ${userPrompt}. Give a concise recommendation with likely retailers and a best-value suggestion.`
+            }
+          ]
+        };
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer sk-vibe-summer-2026'
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.choices[0].message.content;
+      }
+
+      function renderResponse(text) {
+        resultBox.innerHTML = '';
+        const title = document.createElement('h2');
+        title.textContent = 'Best deal insight';
+        resultBox.appendChild(title);
+
+        const lines = text.split(/\n+/).filter(Boolean);
+        lines.forEach((line) => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = line;
+          resultBox.appendChild(paragraph);
+        });
+
+        const chips = document.createElement('div');
+        chips.className = 'pill-row';
+        ['Amazon', 'Best Buy', 'Walmart', 'Target'].forEach((store) => {
+          const chip = document.createElement('span');
+          chip.className = 'pill';
+          chip.textContent = store;
+          chips.appendChild(chip);
+        });
+        resultBox.appendChild(chips);
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const prompt = input.value.trim();
+        if (!prompt) return;
+
+        resultBox.innerHTML = '<p class="loading">Searching deals and comparing options...</p>';
+
+        try {
+          const reply = await askDealFinder(prompt);
+          renderResponse(reply);
+        } catch (error) {
+          resultBox.innerHTML = `<p class="loading">The deal search could not load right now. ${error.message}</p>`;
+        }
+      });
+    </script>
+  </body>
+</html>
